@@ -4,8 +4,8 @@
 // ── Config / Constants / State ──
 
 // ===================== VERSION =====================
-const APP_VERSION = 'v3.12.78';
-const APP_BUILD = '2026-11-25';
+const APP_VERSION = 'v3.12.79';
+const APP_BUILD = '2026-12-01';
 const SITE_URL = 'https://teachsurgerysmh.github.io/nhs/';
 
 // ===================== SAFE COLUMN LISTS (exclude pin_code) =====================

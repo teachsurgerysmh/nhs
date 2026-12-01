@@ -782,11 +782,31 @@ async function handleSetupLink() {
     document.getElementById('learnerModalBody').appendChild(box);
   }
   box.style.display = '';
-  box.innerHTML = `
+  const needsProfile = /@setup\.invalid$/i.test(info.email || '');
+  let pre = {};
+  if (needsProfile) {
+    try {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_setup_prefill`, {
+        method: 'POST', headers, body: JSON.stringify({ p_token: token })
+      });
+      if (r.ok) pre = (await r.json())[0] || {};
+    } catch (e) { console.warn('prefill failed', e); }
+  }
+  const profileFields = needsProfile ? `
+    <p style="font-size:13px;color:var(--nhs-grey);margin-bottom:12px;">Welcome to Southmead 👋 Please confirm your details so we can reach you.</p>
+    <label>Full name</label>
+    <input type="text" id="suName" value="${esc(pre.name || info.name || '')}" autocomplete="name">
+    <label>NHS email (name@nhs.net)</label>
+    <input type="email" id="suNhs" placeholder="firstname.surname@nhs.net" autocomplete="username" autocapitalize="none" spellcheck="false">
+    <label>Personal email</label>
+    <input type="email" id="suPersonal" placeholder="e.g. Gmail" autocomplete="email" autocapitalize="none" spellcheck="false">
+    <label>Mobile (please check it is right)</label>
+    <input type="tel" id="suPhone" value="${esc(pre.phone || '')}" placeholder="07…" autocomplete="tel" inputmode="tel">` : `
     <p style="font-size:14px;color:var(--nhs-dark-blue);margin-bottom:4px;">Welcome, <strong>${esc(info.name || '')}</strong> 👋</p>
     <p style="font-size:13px;color:var(--nhs-grey);margin-bottom:16px;">Your account is ready — just choose a password to finish setting it up.</p>
     <label>Email</label>
-    <input type="email" id="suEmail" value="${esc(info.email || '')}" readonly style="background:var(--nhs-bg);">
+    <input type="email" id="suEmail" value="${esc(info.email || '')}" readonly style="background:var(--nhs-bg);">`;
+  box.innerHTML = profileFields + `
     <label>Choose a password</label>
     <input type="password" id="suPin1" placeholder="At least 8 characters" autocomplete="new-password">
     <label>Confirm password</label>
@@ -800,7 +820,16 @@ async function handleSetupLink() {
 async function submitSetupPassword(token) {
   const p1 = document.getElementById('suPin1').value;
   const p2 = document.getElementById('suPin2').value;
-  const email = document.getElementById('suEmail').value.trim().toLowerCase();
+  const profile = !document.getElementById('suEmail');
+  const val = id => (document.getElementById(id)?.value || '').trim();
+  const email = profile ? val('suNhs').toLowerCase() : val('suEmail').toLowerCase();
+  if (profile) {
+    if (!/^[^\s@]+@nhs\.net$/i.test(email) && !/^[^\s@]+@[^\s@]*nhs\.uk$/i.test(email)) { showToast('Please enter your NHS email (ending @nhs.net)'); return; }
+    const pe = val('suPersonal');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pe) || /nhs\.(net|uk)$/i.test(pe)) { showToast('Please enter a personal, non-NHS email'); return; }
+    if (!/^(\+44|0044|0)7\d{9}$/.test(val('suPhone').replace(/[\s-]/g, ''))) { showToast('Please enter a UK mobile starting 07'); return; }
+    if (val('suName').split(' ').filter(Boolean).length < 2) { showToast('Please enter your full name'); return; }
+  }
   if (!p1 || p1.length < 8) { showToast('Password must be at least 8 characters'); return; }
   if (p1 !== p2) { showToast('Passwords do not match'); return; }
 
@@ -810,17 +839,18 @@ async function submitSetupPassword(token) {
     const res = await fetch(`${SUPABASE_URL}/functions/v1/setup-password`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + SUPABASE_KEY },
-      body: JSON.stringify({ token, password: p1 })
+      body: JSON.stringify(profile ? { token, password: p1, nhs_email: email, personal_email: val('suPersonal'), phone: val('suPhone'), name: val('suName') } : { token, password: p1 })
     });
     const data = await res.json();
     if (!res.ok || !data.success) throw new Error(data.error || 'Setup failed');
+    const loginEmail = (data.email || email).toLowerCase();
 
     logQI('setup_link_completed', { actor_type: 'learner', actor_email: email });
     showToast('Password set — signing you in…', 3000);
     // Sign in through the normal path so rate limiting and audit apply as usual.
     document.getElementById('setupPasswordForm').style.display = 'none';
     showLearnerLoginForm();
-    document.getElementById('learnerEmail').value = email;
+    document.getElementById('learnerEmail').value = loginEmail;
     document.getElementById('learnerPin').value = p1;
     if (typeof doLearnerLogin === 'function') await doLearnerLogin();
   } catch (e) {
