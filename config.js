@@ -4,7 +4,7 @@
 // ── Config / Constants / State ──
 
 // ===================== VERSION =====================
-const APP_VERSION = 'v3.12.80';
+const APP_VERSION = 'v3.12.81';
 const APP_BUILD = '2026-12-01';
 const SITE_URL = 'https://teachsurgerysmh.github.io/nhs/';
 

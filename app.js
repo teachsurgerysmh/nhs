@@ -367,6 +367,19 @@ async function init() {
   // so a scan always lands on the learner view, not a teacher/admin's default
   // dashboard. If they're not signed in as a learner, prompt learner login and
   // return here afterwards.
+  // Direct link to REGISTRATION (WhatsApp group etc.): ?view=register[&src=whatsapp]
+  if (params.get('view') === 'register') {
+    window.history.replaceState({}, document.title, window.location.pathname);
+    if (currentLearner) {
+      showToast('You already have an account and are signed in.', 4000);
+    } else {
+      setTimeout(() => {
+        if (typeof openLearnerLoginModal === 'function') openLearnerLoginModal();
+        if (typeof showLearnerRegister === 'function') showLearnerRegister();
+      }, 400);
+    }
+    return;
+  }
   if (params.get('view') === 'dashboard') {
     window.history.replaceState({}, document.title, window.location.pathname);
     if (currentLearner) {
