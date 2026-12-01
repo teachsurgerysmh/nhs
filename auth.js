@@ -746,6 +746,8 @@ async function handleSetupLink() {
   const params = new URLSearchParams(window.location.search);
   const token = (params.get('setup') || '').trim();
   if (!token) return false;
+  const setupSrc = (params.get('src') || '').trim().slice(0, 24) || null; // QI: channel that delivered the link (sms/email)
+  window._setupSource = setupSrc;
 
   window.history.replaceState({}, document.title, window.location.pathname);
 
@@ -764,11 +766,11 @@ async function handleSetupLink() {
       not_found: 'That setup link is not recognised.'
     }[info && info.reason] || 'That setup link is no longer valid.';
     showToast(why + ' Please ask the teaching team for a new one.', 7000);
-    logQI('setup_link_rejected', { metadata: { reason: (info && info.reason) || 'unknown' } });
+    logQI('setup_link_rejected', { source: setupSrc, metadata: { reason: (info && info.reason) || 'unknown', src: setupSrc } });
     return false;
   }
 
-  logQI('setup_link_opened', {});
+  logQI('setup_link_opened', { source: setupSrc, metadata: { src: setupSrc } });
   openLearnerLoginModal();
   document.getElementById('learnerLoginForm').style.display = 'none';
   document.getElementById('learnerRegisterForm').style.display = 'none';
@@ -845,7 +847,7 @@ async function submitSetupPassword(token) {
     if (!res.ok || !data.success) throw new Error(data.error || 'Setup failed');
     const loginEmail = (data.email || email).toLowerCase();
 
-    logQI('setup_link_completed', { actor_type: 'learner', actor_email: email });
+    logQI('setup_link_completed', { actor_type: 'learner', actor_email: email, source: window._setupSource || null, metadata: { src: window._setupSource || null } });
     showToast('Password set — signing you in…', 3000);
     // Sign in through the normal path so rate limiting and audit apply as usual.
     document.getElementById('setupPasswordForm').style.display = 'none';
