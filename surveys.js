@@ -393,6 +393,60 @@ const SURVEY_FORMS = {
           placeholder: 'e.g. more on staplers, port placement, camera driving…' },
       ]},
     ],
+  },
+
+  // Induction Handbook QIP (v3.12.82). Georgia's Microsoft Form (13 rating
+  // questions + 4 free text) rebuilt in the app so answers land with the rest of
+  // our data, plus a short teaching-programme section she didn't cover.
+  // Public link, fully anonymous, no invite tokens — NOT part of the QI pre/post arms.
+  handbook_qip: {
+    title: 'General Surgery Induction Handbook QIP: Resident Doctor Survey',
+    icon: '📖',
+    timeEstimate: '5–7 minutes',
+    headerTitle: 'Induction & Handbook Survey',
+    headerBadge: '5–7 minutes · helps the next starters',
+    intro: 'This survey aims to identify where resident doctors feel least prepared when starting a General Surgery rotation, and how the online handbook was used during your rotation. The findings will be used to improve departmental induction. All responses are anonymous. Please rate each item from <strong>1 (very poor)</strong> to <strong>5 (excellent)</strong>.',
+    completeText: 'Thank you. Your answers will shape the next induction and handbook. All responses are anonymised and analysed as part of a QIP.',
+    qiEvent: 'handbook_survey_started',
+    qiDoneEvent: 'handbook_survey_completed',
+    respondentFields: [
+      { id: 'grade', label: 'What is your current grade?', type: 'single', options: ['F1','F2','SHO','Core Trainee'] },
+    ],
+    sections: [
+      { id: 'A', title: 'How you felt after your General Surgery induction', questions: [
+        { id: 'A1',  text: 'Overall confidence and ability to work independently in your role', type: 'scale', scaleMin: 1, scaleMax: 5, minLabel: 'Very poor', maxLabel: 'Excellent' },
+        { id: 'A2',  text: 'Overall preparedness for working in the General Surgery department', type: 'scale', scaleMin: 1, scaleMax: 5, minLabel: 'Very poor', maxLabel: 'Excellent' },
+        { id: 'A3',  text: 'Understanding of day-to-day ward responsibilities', type: 'scale', scaleMin: 1, scaleMax: 5, minLabel: 'Very poor', maxLabel: 'Excellent' },
+        { id: 'A4',  text: 'Understanding of on-call roles and responsibilities, and what to prioritise when presented with competing clinical tasks', type: 'scale', scaleMin: 1, scaleMax: 5, minLabel: 'Very poor', maxLabel: 'Excellent' },
+        { id: 'A5',  text: 'Ability to manage common ward and on-call tasks efficiently', type: 'scale', scaleMin: 1, scaleMax: 5, minLabel: 'Very poor', maxLabel: 'Excellent' },
+        { id: 'A6',  text: 'Knowledge of how to request and organise investigations appropriately', type: 'scale', scaleMin: 1, scaleMax: 5, minLabel: 'Very poor', maxLabel: 'Excellent' },
+        { id: 'A7',  text: 'Effective use and management of SDEC', type: 'scale', scaleMin: 1, scaleMax: 5, minLabel: 'Very poor', maxLabel: 'Excellent' },
+        { id: 'A8',  text: 'Understanding of referral pathways (e.g. specialty referrals, MDT referrals, theatre listing)', type: 'scale', scaleMin: 1, scaleMax: 5, minLabel: 'Very poor', maxLabel: 'Excellent' },
+        { id: 'A9',  text: 'Knowledge of who to contact or escalate to when problems arise', type: 'scale', scaleMin: 1, scaleMax: 5, minLabel: 'Very poor', maxLabel: 'Excellent' },
+        { id: 'A10', text: 'Efficiency in handover and communication processes', type: 'scale', scaleMin: 1, scaleMax: 5, minLabel: 'Very poor', maxLabel: 'Excellent' },
+      ]},
+      { id: 'B', title: 'The induction and the handbook', questions: [
+        { id: 'B1', text: 'How useful do you feel the current departmental induction is?', type: 'scale', scaleMin: 1, scaleMax: 5, minLabel: 'Not useful', maxLabel: 'Very useful' },
+        { id: 'B2', text: 'How useful have you found the handbook?', type: 'scale', scaleMin: 1, scaleMax: 5, minLabel: 'Not useful', maxLabel: 'Very useful' },
+        { id: 'B3', text: 'What content have you found most useful in the handbook?', type: 'multi', optional: true,
+          options: ['Getting Started','Shifts','The Daily Job','Theatre and Operating','Referrals & Patient Flow','Clinical Knowledge & Guidelines','Admin & Wellbeing','Master Cheat Sheet'] },
+        { id: 'B4', text: 'Is there any content you would like to see added to the handbook?', type: 'text', long: true, optional: true, placeholder: 'Optional' },
+        { id: 'B5', text: 'Did you download the handbook for offline use, and if you did, why?', type: 'text', long: true, optional: true, placeholder: 'Optional' },
+        { id: 'B6', text: 'If you didn\'t use the handbook, please let us know why.', type: 'text', long: true, optional: true, placeholder: 'Optional' },
+        { id: 'B7', text: 'Any other comments, suggestions, or reflections regarding induction within General Surgery?', type: 'text', long: true, optional: true, placeholder: 'Optional' },
+      ]},
+      { id: 'C', title: 'Teaching and the website (all optional)', questions: [
+        { id: 'C1', text: 'How useful was the weekly teaching programme overall?', type: 'scale', scaleMin: 1, scaleMax: 5, minLabel: 'Not useful', maxLabel: 'Very useful', optional: true },
+        { id: 'C2', text: 'What got in the way of attending teaching?', type: 'multi', optional: true, other: true,
+          options: ['Clinical duties or on call','Time of the sessions','Topics not relevant to me','Didn\'t know when sessions were','Rota, leave or nights','Nothing, I attended what I could'] },
+        { id: 'C3', text: 'Which parts of the teaching website did you use?', type: 'multi', optional: true,
+          options: ['Induction handbook','Teaching timetable','Session feedback and CPD certificates','Request a session or suggest a topic','Face ID / passkey sign-in','Instagram or links page'] },
+        { id: 'C4', text: 'How easy was the website to use?', type: 'scale', scaleMin: 1, scaleMax: 5, minLabel: 'Very hard', maxLabel: 'Very easy', optional: true },
+        { id: 'C5', text: 'Overall, how supported did you feel during this rotation?', type: 'scale', scaleMin: 1, scaleMax: 5, minLabel: 'Not supported', maxLabel: 'Very supported', optional: true },
+        { id: 'C6', text: 'What do you wish you had known on day one?', type: 'text', long: true, optional: true, placeholder: 'This is the question that most improves the handbook' },
+        { id: 'C7', text: 'What was the best thing about the rotation, and what one thing would you change for the next starters?', type: 'text', long: true, optional: true, placeholder: 'Optional' },
+      ]},
+    ],
   }
 };
 
@@ -636,7 +690,8 @@ function renderQuestionSection(section) {
         <div class="survey-scale-btns">`;
       for (let i = q.scaleMin; i <= q.scaleMax; i++) {
         const sel = surveyState.answers[q.id] === String(i) ? 'selected' : '';
-        const colorClass = i <= 3 ? 'low' : (i <= 6 ? 'mid' : 'high');
+        const _r = (i - q.scaleMin) / (q.scaleMax - q.scaleMin);
+        const colorClass = _r < 0.3 ? 'low' : (_r < 0.65 ? 'mid' : 'high');
         html += `<button class="scale-btn ${sel} ${sel ? colorClass : ''}" onclick="selectSurveyAnswer('${q.id}', '${i}', 'single', this)">${i}</button>`;
       }
       html += `</div>
@@ -706,8 +761,9 @@ function selectSurveyAnswer(qId, value, type, btn) {
     btn.classList.add('selected');
     // For scales, add color class
     if (btn.classList.contains('scale-btn')) {
-      const num = parseInt(value);
-      btn.classList.add(num <= 3 ? 'low' : (num <= 6 ? 'mid' : 'high'));
+      const sibs = Array.from(btn.parentElement.querySelectorAll('.scale-btn'));
+      const r = sibs.length > 1 ? sibs.indexOf(btn) / (sibs.length - 1) : 1;
+      btn.classList.add(r < 0.3 ? 'low' : (r < 0.65 ? 'mid' : 'high'));
     }
   } else if (type === 'multi') {
     let current = surveyState.answers[qId] ? surveyState.answers[qId].split('||') : [];
@@ -866,14 +922,26 @@ function surveyNextSection() {
         if (surveyState.answers['_' + f.id]) saveSurveyAnswer('_' + f.id);
       });
     }
+    saveSectionTexts(form, surveyState.currentSection);
     surveyState.currentSection++;
     renderSurvey();
     window.scrollTo(0, 0);
   }
 }
 
+// Free-text answers only change on typing, so nothing saved them until the final
+// section — text questions in any earlier section were silently dropped.
+function saveSectionTexts(form, idx) {
+  const sec = form.sections[idx];
+  if (!sec) return;
+  sec.questions.forEach(q => {
+    if (q.type === 'text' && surveyState.answers[q.id]) saveSurveyAnswer(q.id);
+  });
+}
+
 function surveyPrevSection() {
   if (surveyState.currentSection > -1) {
+    saveSectionTexts(SURVEY_FORMS[surveyState.formType], surveyState.currentSection);
     surveyState.currentSection--;
     renderSurvey();
     window.scrollTo(0, 0);
@@ -900,7 +968,7 @@ async function submitSurvey() {
 
   // Mark completion
   surveyState.currentSection = form.sections.length;
-  logQI(isPostForm(surveyState.formType) ? 'post_survey_completed' : 'baseline_survey_completed',
+  logQI(form.qiDoneEvent || (isPostForm(surveyState.formType) ? 'post_survey_completed' : 'baseline_survey_completed'),
         { metadata: { form: surveyState.formType, token: surveyState.token, answer_count: Object.keys(surveyState.answers).length } });
   markSurveyInviteComplete();
   renderSurvey();
