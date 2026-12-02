@@ -14,3 +14,5 @@ Disallow: /nhs/journal_club_feedback.html
 Disallow: /nhs/journal_club_reflect.html
 Disallow: /nhs/journal_club_poster.html
 Disallow: /nhs/journal_club_save_the_date.html
+
+Sitemap: https://teachsurgerysmh.github.io/nhs/sitemap.xml
