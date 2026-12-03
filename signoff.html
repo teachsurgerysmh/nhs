@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<title>One last thing | Southmead Surgical Teaching</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f0f4f5; color: #231f20; font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; background: #003087; color: #fff; padding: calc(10px + env(safe-area-inset-top)) 16px 12px; }
+  .bar-wrap { max-width: 640px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+  .brand img { height: 38px; }
+  .progress { height: 6px; background: rgba(255,255,255,.25); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+  .progress i { display: block; height: 100%; width: 0; background: #41b6e6; transition: width .25s; }
+  .step-label { font-size: 12px; opacity: .85; margin-top: 5px; }
+  main { max-width: 640px; margin: 0 auto; padding: 18px 14px 60px; }
+  .card { background: #fff; border-radius: 14px; padding: 20px 18px; box-shadow: 0 1px 4px rgba(0,48,135,.08); }
+  h1 { font-size: 20px; color: #003087; margin: 0 0 6px; line-height: 1.25; }
+  .sub { color: #4c6272; font-size: 14px; margin: 0 0 8px; }
+  .intro { background: #e8f4fb; border-radius: 10px; padding: 12px 14px; font-size: 14px; color: #003087; margin-bottom: 18px; }
+  .q { margin-top: 22px; }
+  .q > .lab { display: block; font-weight: 600; font-size: 15px; margin-bottom: 9px; }
+  .req { color: #d5281b; }
+  .scale { display: grid; gap: 5px; }
+  .scale button { height: 42px; padding: 0; border: 1.5px solid #c8d3da; border-radius: 8px; background: #fff; font: 600 15px inherit; color: #231f20; cursor: pointer; }
+  .ends { display: flex; justify-content: space-between; font-size: 11px; color: #4c6272; margin-top: 4px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opts button { border: 1.5px solid #c8d3da; border-radius: 20px; background: #fff; padding: 9px 14px; font: 14px inherit; color: #231f20; cursor: pointer; text-align: left; }
+  button[aria-pressed="true"] { background: #005eb8 !important; border-color: #005eb8 !important; color: #fff !important; }
+  textarea, input[type=text] { width: 100%; border: 1.5px solid #c8d3da; border-radius: 8px; padding: 10px; font: 16px inherit; color: #231f20; background: #fff; }
+  input[type=text].other { margin-top: 8px; }
+  .check { display: flex; gap: 10px; align-items: center; margin-top: 20px; font-size: 14px; }
+  .check input { width: 20px; height: 20px; }
+  .q.error { outline: 2px solid #d5281b; outline-offset: 8px; border-radius: 4px; }
+  .nav { display: flex; gap: 10px; margin-top: 28px; }
+  .btn { flex: 1; border: 0; border-radius: 10px; padding: 15px; font: 700 16px inherit; cursor: pointer; background: #007f3b; color: #fff; }
+  .btn.back { flex: 0 0 auto; background: #fff; color: #4c6272; border: 1.5px solid #c8d3da; }
+  .btn:disabled { opacity: .6; }
+  .absent { width: 100%; margin-top: 6px; padding: 12px; border: 1.5px solid #005eb8; border-radius: 10px; background: #fff; color: #005eb8; font: 600 14px inherit; cursor: pointer; }
+  .msg { color: #d5281b; font-size: 14px; margin-top: 14px; text-align: center; min-height: 1px; }
+  .done { text-align: center; padding: 36px 18px; }
+  .done .tick { font-size: 52px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar-wrap">
+    <div class="brand"><img src="logo_transparent.png" alt="Southmead Surgical Teaching" id="logo"></div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="step-label" id="stepLabel">&nbsp;</div>
+  </div>
+</header>
+<main><div class="card" id="app"><p class="sub">Loading…</p></div></main>
+
+<!-- Survey questions come from the app's own definition, so there is one copy. -->
+<script src="surveys.js?v=3.12.83"></script>
+<script>
+(function () {
+  var SB = 'https://rufihxjquwrluaenmbaa.supabase.co';
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ1ZmloeGpxdXdybHVhZW5tYmFhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgyOTg4NDMsImV4cCI6MjA5Mzg3NDg0M30.6o8GrCPcQ__JjrGLUiqQwdgWcM1Qk_02TvLvTOwUjyg';
+  var RATINGS = [
+    ['content_useful', 'The content of the session was useful and interesting'],
+    ['structured', 'The session was structured and well organized'],
+    ['overall', 'What did you think of the session overall?'],
+    ['presentation', 'What did you think of the presentation?'],
+    ['delivery', 'What did you think of the delivery of the presentation?'],
+    ['applicable', 'Do you think you can apply learnt material in the workplace?']
+  ];
+  var FORM = SURVEY_FORMS.handbook_qip;
+  var token = new URLSearchParams(location.search).get('t') || '';
+  var app = document.getElementById('app');
+  var steps = [], at = 0, firstName = '', busy = false;
+
+  var d = new Date(), m = d.getMonth(), day = d.getDate();
+  if (m === 11 || (m === 0 && day <= 5)) document.getElementById('logo').src = 'logo_xmas.png';
+
+  // Drafts stay on this phone only. The survey id is random and never sent with the link token.
+  var STORE = 'signoff:' + token;
+  var draft = {};
+  try { draft = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) {}
+  draft.fb = draft.fb || {};
+  draft.sv = draft.sv || {};
+  draft.sid = draft.sid || ('sv_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8));
+  function keep() { try { localStorage.setItem(STORE, JSON.stringify(draft)); } catch (e) {} }
+
+  async function rpc(fn, body) {
+    var res = await fetch(SB + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) throw new Error(fn + ' ' + res.status);
+    var text = await res.text();
+    return text ? JSON.parse(text) : null;
+  }
+
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'text') n.textContent = attrs[k];
+      else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), attrs[k]);
+      else n.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  }
+
+  function question(id, label, required, control) {
+    return el('div', { 'class': 'q', 'data-q': id }, [
+      el('span', { 'class': 'lab' }, [document.createTextNode(label + ' '), required ? el('span', { 'class': 'req', text: '*' }) : null]),
+      control
+    ]);
+  }
+
+  function scale(min, max, value, onPick) {
+    var row = el('div', { 'class': 'scale', style: 'grid-template-columns:repeat(' + (max - min + 1) + ',1fr)' });
+    for (var i = min; i <= max; i++) {
+      (function (v) {
+        var b = el('button', { type: 'button', text: v, 'aria-pressed': String(String(value) === v) });
+        b.addEventListener('click', function () {
+          row.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+          b.setAttribute('aria-pressed', 'true');
+          b.closest('.q').classList.remove('error');
+          onPick(v);
+        });
+        row.appendChild(b);
+      })(String(i));
+    }
+    return row;
+  }
+
+  function textarea(value, placeholder, onType) {
+    var t = el('textarea', { rows: '3', placeholder: placeholder || '' });
+    t.value = value || '';
+    t.addEventListener('input', function () { onType(t.value); });
+    return t;
+  }
+
+  function choices(q, a) {
+    var multi = q.type === 'multi';
+    var wrap = el('div');
+    var row = el('div', { 'class': 'opts' });
+    var current = function () { return a[q.id] ? a[q.id].split('||') : []; };
+    var set = function (list) { a[q.id] = list.filter(Boolean).join('||'); keep(); };
+    var touched = function () { wrap.closest('.q').classList.remove('error'); };
+    var otherInput = null;
+    var repaint = function () {
+      var now = current();
+      row.querySelectorAll('button[data-v]').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(now.indexOf(b.getAttribute('data-v')) > -1));
+      });
+    };
+    q.options.forEach(function (opt) {
+      var b = el('button', { type: 'button', text: opt, 'data-v': opt });
+      b.addEventListener('click', function () {
+        var now = current();
+        if (!multi) set([opt]);
+        else if (now.indexOf(opt) > -1) set(now.filter(function (v) { return v !== opt; }));
+        else set(now.concat(opt));
+        repaint(); touched();
+      });
+      row.appendChild(b);
+    });
+    wrap.appendChild(row);
+    if (q.other) {
+      var found = current().find(function (v) { return v.indexOf('Other: ') === 0; });
+      otherInput = el('input', { type: 'text', 'class': 'other', placeholder: 'Something else? Type it here' });
+      otherInput.value = found ? found.slice(7) : '';
+      otherInput.addEventListener('input', function () {
+        var rest = current().filter(function (v) { return v.indexOf('Other: ') !== 0; });
+        var v = otherInput.value.trim();
+        set(v ? rest.concat('Other: ' + v) : rest); touched();
+      });
+      wrap.appendChild(otherInput);
+    }
+    repaint();
+    return wrap;
+  }
+
+  // Attendance recorded by mistake: takes the session off their record and moves on.
+  async function notAttended(step) {
+    if (busy || !confirm('Did you not attend "' + step.session.topic + '"? OK takes it off your attendance record.')) return;
+    busy = true;
+    try {
+      var out = await rpc('signoff_not_attended', { p_token: token, p_session_id: step.session.id });
+      if (out !== 'ok' && out !== 'not_owed') throw new Error(out);
+      step.saved = true; busy = false; at++; show();
+    } catch (e) { busy = false; alert('That did not save. Please try again.'); }
+  }
+
+  function renderSession(step, box) {
+    var s = step.session;
+    var f = draft.fb[s.id] = draft.fb[s.id] || { r: {}, good: '', improve: '', anon: false };
+    box.appendChild(el('p', { 'class': 'sub', text: 'Teaching feedback' }));
+    box.appendChild(el('h1', { text: s.topic }));
+    box.appendChild(el('p', { 'class': 'sub', text: [s.teacher ? 'with ' + s.teacher : '', s.when].filter(Boolean).join(' · ') }));
+    box.appendChild(el('button', { 'class': 'absent', type: 'button', text: 'I did not attend this session (marked in error)',
+      onclick: function () { notAttended(step); } }));
+    RATINGS.forEach(function (r) {
+      var c = el('div', {}, [
+        scale(1, 10, f.r[r[0]], function (v) { f.r[r[0]] = v; keep(); }),
+        el('div', { 'class': 'ends' }, [el('span', { text: 'Poor' }), el('span', { text: 'Excellent' })])
+      ]);
+      box.appendChild(question(r[0], r[1], true, c));
+    });
+    box.appendChild(question('good', 'What was particularly good? (optional)', false, textarea(f.good, 'What worked well…', function (v) { f.good = v; keep(); })));
+    box.appendChild(question('improve', 'What could be improved? (optional)', false, textarea(f.improve, 'Suggestions…', function (v) { f.improve = v; keep(); })));
+    var cb = el('input', { type: 'checkbox' });
+    cb.checked = !!f.anon;
+    cb.addEventListener('change', function () { f.anon = cb.checked; keep(); });
+    box.appendChild(el('label', { 'class': 'check' }, [cb, el('span', { text: 'Hide my name from the presenter' })]));
+  }
+
+  function renderSection(sec, box) {
+    var a = draft.sv;
+    box.appendChild(el('p', { 'class': 'sub', text: 'Induction, handbook and website' }));
+    box.appendChild(el('h1', { text: sec.title }));
+    if (sec.first) {
+      box.appendChild(el('p', { 'class': 'sub', text: 'These answers are anonymous: they are saved without your name or your link.' }));
+      FORM.respondentFields.forEach(function (fld) {
+        box.appendChild(question('_' + fld.id, fld.label, true, choices({ id: '_' + fld.id, type: 'single', options: fld.options }, a)));
+      });
+    }
+    sec.questions.forEach(function (q) {
+      var control;
+      if (q.type === 'scale') {
+        control = el('div', {}, [
+          scale(q.scaleMin, q.scaleMax, a[q.id], function (v) { a[q.id] = v; keep(); }),
+          el('div', { 'class': 'ends' }, [el('span', { text: q.minLabel }), el('span', { text: q.maxLabel })])
+        ]);
+      } else if (q.type === 'text') {
+        control = textarea(a[q.id], q.placeholder, function (v) { a[q.id] = v; keep(); });
+      } else {
+        control = choices(q, a);
+      }
+      box.appendChild(question(q.id, q.text + (q.optional && q.type === 'text' ? ' (optional)' : ''), !q.optional, control));
+    });
+  }
+
+  function missing(step) {
+    if (step.session) {
+      var f = draft.fb[step.session.id];
+      return RATINGS.map(function (r) { return r[0]; }).filter(function (k) { return !f.r[k]; });
+    }
+    var ids = step.section.first ? FORM.respondentFields.map(function (x) { return '_' + x.id; }) : [];
+    return ids.concat(step.section.questions.filter(function (q) { return !q.optional; }).map(function (q) { return q.id; }))
+      .filter(function (id) { return !String(draft.sv[id] || '').trim(); });
+  }
+
+  async function save(step) {
+    if (step.session) {
+      var f = draft.fb[step.session.id];
+      var out = await rpc('signoff_feedback', {
+        p_token: token, p_session_id: step.session.id, p_ratings: f.r,
+        p_good: f.good, p_improve: f.improve, p_anonymous: f.anon
+      });
+      // not_owed = already submitted elsewhere, which is fine
+      if (out !== 'ok' && out !== 'not_owed') throw new Error(out);
+      step.saved = true;
+      return;
+    }
+    var ids = step.section.first ? FORM.respondentFields.map(function (x) { return '_' + x.id; }) : [];
+    ids = ids.concat(step.section.questions.map(function (q) { return q.id; }));
+    await Promise.all(ids.filter(function (id) { return String(draft.sv[id] || '').trim(); }).map(function (id) {
+      return rpc('save_survey_answer', {
+        p_form_type: 'handbook_qip', p_respondent_token: draft.sid, p_question_id: id,
+        p_answer: draft.sv[id], p_grade: draft.sv._grade || '', p_placement: '', p_source: 'web'
+      });
+    }));
+  }
+
+  function show() {
+    app.textContent = '';
+    window.scrollTo(0, 0);
+    if (at >= steps.length) return finish();
+    var step = steps[at];
+    document.getElementById('bar').style.width = Math.round(at / steps.length * 100) + '%';
+    document.getElementById('stepLabel').textContent = 'Step ' + (at + 1) + ' of ' + steps.length;
+
+    if (at === 0) {
+      var n = steps.filter(function (s) { return s.session; }).length;
+      app.appendChild(el('div', { 'class': 'intro', text: 'Hi ' + firstName + ', one last thing from your rotation: ' +
+        (n ? n + ' teaching session' + (n > 1 ? 's' : '') + ' to rate, then ' : '') +
+        'a short survey on induction, the handbook and the teaching website. Press Next and it carries you through. Each page saves as you go.' }));
+    }
+    if (step.session) renderSession(step, app); else renderSection(step.section, app);
+
+    var msg = el('div', { 'class': 'msg', role: 'alert' });
+    var next = el('button', { 'class': 'btn', type: 'button', text: at === steps.length - 1 ? 'Finish' : 'Next' });
+    var back = null;
+    // Submitted feedback cannot be edited, so Back never returns to a saved session.
+    if (at > 0 && !steps[at - 1].saved) {
+      back = el('button', { 'class': 'btn back', type: 'button', text: 'Back', onclick: function () { if (!busy) { at--; show(); } } });
+    }
+    next.addEventListener('click', async function () {
+      if (busy) return;
+      var gaps = missing(step);
+      app.querySelectorAll('.q.error').forEach(function (x) { x.classList.remove('error'); });
+      if (gaps.length) {
+        gaps.forEach(function (id) { app.querySelector('[data-q="' + id + '"]').classList.add('error'); });
+        app.querySelector('.q.error').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        msg.textContent = 'Please answer the highlighted question' + (gaps.length > 1 ? 's' : '') + '.';
+        return;
+      }
+      busy = true; next.disabled = true; next.textContent = 'Saving…'; msg.textContent = '';
+      try { await save(step); busy = false; at++; show(); }
+      catch (e) {
+        busy = false; next.disabled = false; next.textContent = 'Try again';
+        msg.textContent = 'That did not save. Check your signal and try again.';
+      }
+    });
+    app.appendChild(el('div', { 'class': 'nav' }, [back, next]));
+    app.appendChild(msg);
+
+  }
+
+  function message(icon, title, text) {
+    app.textContent = '';
+    app.appendChild(el('div', { 'class': 'done' }, [
+      el('div', { 'class': 'tick', text: icon }), el('h1', { text: title }), el('p', { 'class': 'sub', text: text })
+    ]));
+  }
+
+  function finish() {
+    draft.surveyDone = true; keep();
+    document.getElementById('bar').style.width = '100%';
+    document.getElementById('stepLabel').textContent = 'All done';
+    message('✅', 'Thank you' + (firstName ? ', ' + firstName : ''),
+      'That is everything. Your answers will shape the next induction and teaching. Good luck on your next rotation.');
+  }
+
+  async function start() {
+    var data;
+    try { data = token ? await rpc('signoff_load', { p_token: token }) : { found: false }; }
+    catch (e) { return message('📶', 'Could not load', 'Check your signal, then reload this page.'); }
+    if (!data.found) return message('🔗', 'This link is not working', 'It may have expired. Reply to teachsurgerysmh@gmail.com and we will send a new one.');
+    firstName = data.first_name;
+    steps = data.sessions.map(function (s) { return { session: s }; });
+    if (!draft.surveyDone) {
+      FORM.sections.forEach(function (sec, i) {
+        steps.push({ section: Object.assign({ first: i === 0 }, sec) });
+      });
+    }
+    if (!steps.length) return finish();
+    show();
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>
