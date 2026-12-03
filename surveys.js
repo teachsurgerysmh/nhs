@@ -327,19 +327,23 @@ const SURVEY_FORMS = {
         { id: 'B1', text: 'What proportion of teaching sessions have you attended?', type: 'single',
           options: ['<25%','25–50%','50–75%','>75%','Don\'t know'] },
         { id: 'B2', text: 'Main reasons you missed sessions? (tick all that apply)', type: 'multi',
-          options: ['On-call / bleeped away','Ward too busy to leave','In theatre or clinic','Didn\'t know it was happening','Annual leave','Topic not relevant to me','Forgot'], other: true },
+          options: ['On-call / bleeped away','Ward too busy to leave','In theatre or clinic','Didn\'t know it was happening','Annual leave','Topic not relevant to me','Forgot','I didn\'t miss any'], other: true },
         { id: 'B3', text: 'Is your attendance formally recorded?', type: 'single',
           options: ['Yes, always','Sometimes','Rarely','Never','Don\'t know'] },
+        { id: 'B4', text: 'Have you been asked why you missed a session?', type: 'single',
+          options: ['Yes','No'] },
       ]},
       { id: 'C', title: 'Feedback & Quality', questions: [
         { id: 'C1', text: 'Are you asked to give feedback after teaching sessions?', type: 'single',
           options: ['Yes, routinely','Occasionally','Rarely','Never'] },
+        { id: 'C2', text: 'If feedback is collected, how? (tick all that apply)', type: 'multi',
+          options: ['Paper form','Online form (Google Forms etc.)','Verbal','Not collected'], other: true },
         { id: 'C3', text: 'Do you feel your feedback makes a difference?', type: 'single',
           options: ['Yes','Somewhat','No','N/A — never gave feedback'] },
         { id: 'C4', text: 'Overall quality of surgical teaching during your placement?', type: 'scale',
           scaleMin: 1, scaleMax: 10, minLabel: 'Very poor', maxLabel: 'Excellent' },
         { id: 'P1', text: 'How easy is it to submit feedback?', type: 'scale',
-          scaleMin: 1, scaleMax: 10, minLabel: 'Very difficult', maxLabel: 'Very easy' },
+          scaleMin: 1, scaleMax: 10, minLabel: 'Very difficult', maxLabel: 'Very easy', na: 'Never submitted any' },
       ]},
       { id: 'D', title: 'CPD & Portfolio', questions: [
         { id: 'D1', text: 'Have you received certificates for attending teaching?', type: 'single',
@@ -354,8 +358,6 @@ const SURVEY_FORMS = {
           scaleMin: 1, scaleMax: 10, minLabel: 'Not at all prepared', maxLabel: 'Completely prepared' },
         { id: 'P5', text: 'How much did the handbook contribute to that?', type: 'single',
           options: ['A great deal','Quite a bit','A little','Not at all','Didn\'t use it'] },
-        { id: 'P6', text: 'What was missing from the handbook, or what did you have to ask someone for anyway?', type: 'text',
-          placeholder: 'Optional — this directly drives the next handbook update', long: true, optional: true },
       ]},
       { id: 'E', title: 'Overall', questions: [
         { id: 'E1', text: 'What are the biggest remaining barriers to engaging with teaching? (tick all that apply)', type: 'multi',
@@ -425,9 +427,9 @@ const SURVEY_FORMS = {
       ]},
       { id: 'B', title: 'The induction and the handbook', questions: [
         { id: 'B1', text: 'How useful do you feel the current departmental induction is?', type: 'scale', scaleMin: 1, scaleMax: 5, minLabel: 'Not useful', maxLabel: 'Very useful' },
-        { id: 'B2', text: 'How useful have you found the handbook?', type: 'scale', scaleMin: 1, scaleMax: 5, minLabel: 'Not useful', maxLabel: 'Very useful' },
-        { id: 'B3', text: 'What content have you found most useful in the handbook?', type: 'multi', optional: true,
-          options: ['Getting Started','Shifts','The Daily Job','Theatre and Operating','Referrals & Patient Flow','Clinical Knowledge & Guidelines','Admin & Wellbeing','Master Cheat Sheet'] },
+        { id: 'B2', text: 'How useful have you found the handbook?', type: 'scale', scaleMin: 1, scaleMax: 5, minLabel: 'Not useful', maxLabel: 'Very useful', na: 'Didn\'t use it' },
+        { id: 'B3', text: 'What content have you found most useful in the handbook?', type: 'multi',
+          options: ['Getting Started','Shifts','The Daily Job','Theatre and Operating','Referrals & Patient Flow','Clinical Knowledge & Guidelines','Admin & Wellbeing','Master Cheat Sheet','I didn\'t use the handbook'] },
         { id: 'B4', text: 'Is there any content you would like to see added to the handbook?', type: 'text', long: true, optional: true, placeholder: 'Optional' },
         { id: 'B5', text: 'Did you download the handbook for offline use, and if you did, why?', type: 'text', long: true, optional: true, placeholder: 'Optional' },
         { id: 'B6', text: 'If you didn\'t use the handbook, please let us know why.', type: 'text', long: true, optional: true, placeholder: 'Optional' },
@@ -439,7 +441,7 @@ const SURVEY_FORMS = {
           options: ['Clinical duties or on call','Time of the sessions','Topics not relevant to me','Didn\'t know when sessions were','Rota, leave or nights','Nothing, I attended what I could'] },
         { id: 'C3', text: 'Which parts of the teaching website did you use?', type: 'multi',
           options: ['Induction handbook','Teaching timetable','Session feedback and CPD certificates','Request a session or suggest a topic','Face ID / passkey sign-in','Instagram or links page','None of these'] },
-        { id: 'C4', text: 'How easy was the website to use?', type: 'scale', scaleMin: 1, scaleMax: 5, minLabel: 'Very hard', maxLabel: 'Very easy' },
+        { id: 'C4', text: 'How easy was the website to use?', type: 'scale', scaleMin: 1, scaleMax: 5, minLabel: 'Very hard', maxLabel: 'Very easy', na: 'Didn\'t use it' },
         { id: 'C5', text: 'Overall, how supported did you feel during this rotation?', type: 'scale', scaleMin: 1, scaleMax: 5, minLabel: 'Not supported', maxLabel: 'Very supported' },
         { id: 'C6', text: 'What do you wish you had known on day one?', type: 'text', long: true, optional: true, placeholder: 'This is the question that most improves the handbook' },
         { id: 'C7', text: 'What was the best thing about the rotation, and what one thing would you change for the next starters?', type: 'text', long: true, optional: true, placeholder: 'Optional' },
@@ -691,6 +693,9 @@ function renderQuestionSection(section) {
         const _r = (i - q.scaleMin) / (q.scaleMax - q.scaleMin);
         const colorClass = _r < 0.3 ? 'low' : (_r < 0.65 ? 'mid' : 'high');
         html += `<button class="scale-btn ${sel} ${sel ? colorClass : ''}" onclick="selectSurveyAnswer('${q.id}', '${i}', 'single', this)">${i}</button>`;
+      }
+      if (q.na) {
+        html += `<button class="survey-opt-btn ${surveyState.answers[q.id] === q.na ? 'selected' : ''}" data-val="${esc(q.na)}" onclick="selectSurveyAnswer('${q.id}', this.dataset.val, 'single', this)">${esc(q.na)}</button>`;
       }
       html += `</div>
         <span class="survey-scale-label">${q.maxLabel}</span>

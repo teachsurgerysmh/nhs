@@ -57,7 +57,7 @@
 <main><div class="card" id="app"><p class="sub">Loading…</p></div></main>
 
 <!-- Survey questions come from the app's own definition, so there is one copy. -->
-<script src="surveys.js?v=3.12.85"></script>
+<script src="surveys.js?v=3.12.86"></script>
 <script>
 (function () {
   var SB = 'https://rufihxjquwrluaenmbaa.supabase.co';
@@ -122,7 +122,7 @@
     ]);
   }
 
-  function scale(min, max, value, onPick) {
+  function scale(min, max, value, onPick, na) {
     var row = el('div', { 'class': 'scale', style: 'grid-template-columns:repeat(' + (max - min + 1) + ',1fr)' });
     for (var i = min; i <= max; i++) {
       (function (v) {
@@ -135,6 +135,16 @@
         });
         row.appendChild(b);
       })(String(i));
+    }
+    if (na) {   // "not applicable" answer, on its own line under the numbers
+      var n = el('button', { type: 'button', text: na, 'aria-pressed': String(value === na), style: 'grid-column:1/-1' });
+      n.addEventListener('click', function () {
+        row.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+        n.setAttribute('aria-pressed', 'true');
+        n.closest('.q').classList.remove('error');
+        onPick(na);
+      });
+      row.appendChild(n);
     }
     return row;
   }
@@ -244,7 +254,7 @@
       var control;
       if (q.type === 'scale') {
         control = el('div', {}, [
-          scale(q.scaleMin, q.scaleMax, a[q.id], function (v) { a[q.id] = v; keep(); }),
+          scale(q.scaleMin, q.scaleMax, a[q.id], function (v) { a[q.id] = v; keep(); }, q.na),
           el('div', { 'class': 'ends' }, [el('span', { text: q.minLabel }), el('span', { text: q.maxLabel })])
         ]);
       } else if (q.type === 'text') {
