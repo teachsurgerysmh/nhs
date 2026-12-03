@@ -348,8 +348,6 @@ const SURVEY_FORMS = {
           options: ['Yes, easily','Yes, with difficulty','No','Didn\'t try'] },
       ]},
       { id: 'I', title: 'Induction & Handbook', questions: [
-        { id: 'P2', text: 'Did you watch the induction intro video?', type: 'single',
-          options: ['Yes, all of it','Yes, part of it','No','Didn\'t know it existed'] },
         { id: 'P3', text: 'Have you used the General Surgery Induction Handbook?', type: 'single',
           options: ['Yes, regularly','Yes, once or twice','Looked at it briefly','No','Didn\'t know it existed'] },
         { id: 'P4', text: 'How prepared did you feel on your first day?', type: 'scale',
