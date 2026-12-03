@@ -57,7 +57,7 @@
 <main><div class="card" id="app"><p class="sub">Loading…</p></div></main>
 
 <!-- Survey questions come from the app's own definition, so there is one copy. -->
-<script src="surveys.js?v=3.12.83"></script>
+<script src="surveys.js?v=3.12.84"></script>
 <script>
 (function () {
   var SB = 'https://rufihxjquwrluaenmbaa.supabase.co';
@@ -71,6 +71,11 @@
     ['applicable', 'Do you think you can apply learnt material in the workplace?']
   ];
   var FORM = SURVEY_FORMS.handbook_qip;
+  // Teaching follow-up (the "after" arm of the baseline survey). Name and placement
+  // dates are not asked: grade comes from the page before, dates are the rotation.
+  var POST = SURVEY_FORMS.trainee_post;
+  var PLACEMENT = POST.respondentFields.find(function (f) { return f.id === 'placement'; });
+  var PERIOD = 'Aug 2026 – Dec 2026';
   var token = new URLSearchParams(location.search).get('t') || '';
   var app = document.getElementById('app');
   var steps = [], at = 0, firstName = '', busy = false;
@@ -84,6 +89,7 @@
   try { draft = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) {}
   draft.fb = draft.fb || {};
   draft.sv = draft.sv || {};
+  draft.post = draft.post || {};   // separate: question ids repeat between the two surveys
   draft.sid = draft.sid || ('sv_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8));
   function keep() { try { localStorage.setItem(STORE, JSON.stringify(draft)); } catch (e) {} }
 
@@ -215,16 +221,25 @@
     box.appendChild(el('label', { 'class': 'check' }, [cb, el('span', { text: 'Hide my name from the presenter' })]));
   }
 
+  function answers(sec) { return sec.post ? draft.post : draft.sv; }
+
+  function respondent(sec) {
+    if (!sec.first) return [];
+    return sec.post ? [{ id: 'placement', label: PLACEMENT.label, options: PLACEMENT.options, other: true }] : FORM.respondentFields;
+  }
+
   function renderSection(sec, box) {
-    var a = draft.sv;
-    box.appendChild(el('p', { 'class': 'sub', text: 'Induction, handbook and website' }));
+    var a = answers(sec);
+    box.appendChild(el('p', { 'class': 'sub', text: sec.post ? 'Teaching programme' : 'Induction, handbook and website' }));
     box.appendChild(el('h1', { text: sec.title }));
     if (sec.first) {
-      box.appendChild(el('p', { 'class': 'sub', text: 'These answers are anonymous: they are saved without your name or your link.' }));
-      FORM.respondentFields.forEach(function (fld) {
-        box.appendChild(question('_' + fld.id, fld.label, true, choices({ id: '_' + fld.id, type: 'single', options: fld.options }, a)));
-      });
+      box.appendChild(el('p', { 'class': 'sub', text: sec.post
+        ? 'Last part, still anonymous: the same questions we asked before the teaching website, so we can compare.'
+        : 'These answers are anonymous: they are saved without your name or your link.' }));
     }
+    respondent(sec).forEach(function (fld) {
+      box.appendChild(question('_' + fld.id, fld.label, true, choices({ id: '_' + fld.id, type: 'single', options: fld.options, other: fld.other }, a)));
+    });
     sec.questions.forEach(function (q) {
       var control;
       if (q.type === 'scale') {
@@ -246,9 +261,10 @@
       var f = draft.fb[step.session.id];
       return RATINGS.map(function (r) { return r[0]; }).filter(function (k) { return !f.r[k]; });
     }
-    var ids = step.section.first ? FORM.respondentFields.map(function (x) { return '_' + x.id; }) : [];
-    return ids.concat(step.section.questions.filter(function (q) { return !q.optional; }).map(function (q) { return q.id; }))
-      .filter(function (id) { return !String(draft.sv[id] || '').trim(); });
+    var a = answers(step.section);
+    return respondent(step.section).map(function (x) { return '_' + x.id; })
+      .concat(step.section.questions.filter(function (q) { return !q.optional; }).map(function (q) { return q.id; }))
+      .filter(function (id) { return !String(a[id] || '').trim(); });
   }
 
   async function save(step) {
@@ -263,14 +279,19 @@
       step.saved = true;
       return;
     }
-    var ids = step.section.first ? FORM.respondentFields.map(function (x) { return '_' + x.id; }) : [];
-    ids = ids.concat(step.section.questions.map(function (q) { return q.id; }));
-    await Promise.all(ids.filter(function (id) { return String(draft.sv[id] || '').trim(); }).map(function (id) {
+    var sec = step.section, a = answers(sec);
+    var grade = draft.sv._grade || '';
+    if (sec.post && sec.first) { a._grade = grade; a._period = PERIOD; }
+    var ids = respondent(sec).map(function (x) { return '_' + x.id; })
+      .concat(sec.post && sec.first ? ['_grade', '_period'] : [])
+      .concat(sec.questions.map(function (q) { return q.id; }));
+    await Promise.all(ids.filter(function (id) { return String(a[id] || '').trim(); }).map(function (id) {
       return rpc('save_survey_answer', {
-        p_form_type: 'handbook_qip', p_respondent_token: draft.sid, p_question_id: id,
-        p_answer: draft.sv[id], p_grade: draft.sv._grade || '', p_placement: '', p_source: 'web'
+        p_form_type: sec.post ? 'trainee_post' : 'handbook_qip', p_respondent_token: draft.sid, p_question_id: id,
+        p_answer: a[id], p_grade: grade, p_placement: sec.post ? (a._placement || '') : '', p_source: 'web'
       });
     }));
+    if (sec.last) { draft[sec.post ? 'postDone' : 'surveyDone'] = true; keep(); }
   }
 
   function show() {
@@ -285,7 +306,7 @@
       var n = steps.filter(function (s) { return s.session; }).length;
       app.appendChild(el('div', { 'class': 'intro', text: 'Hi ' + firstName + ', one last thing from your rotation: ' +
         (n ? n + ' teaching session' + (n > 1 ? 's' : '') + ' to rate, then ' : '') +
-        'a short survey on induction, the handbook and the teaching website. Press Next and it carries you through. Each page saves as you go.' }));
+        'a short survey on induction, the handbook and the teaching website, and a few last questions about teaching. Press Next and it carries you through. Each page saves as you go.' }));
     }
     if (step.session) renderSession(step, app); else renderSection(step.section, app);
 
@@ -326,7 +347,6 @@
   }
 
   function finish() {
-    draft.surveyDone = true; keep();
     document.getElementById('bar').style.width = '100%';
     document.getElementById('stepLabel').textContent = 'All done';
     message('✅', 'Thank you' + (firstName ? ', ' + firstName : ''),
@@ -340,11 +360,13 @@
     if (!data.found) return message('🔗', 'This link is not working', 'It may have expired. Reply to teachsurgerysmh@gmail.com and we will send a new one.');
     firstName = data.first_name;
     steps = data.sessions.map(function (s) { return { session: s }; });
-    if (!draft.surveyDone) {
-      FORM.sections.forEach(function (sec, i) {
-        steps.push({ section: Object.assign({ first: i === 0 }, sec) });
+    function addSurvey(form, post) {
+      form.sections.forEach(function (sec, i) {
+        steps.push({ section: Object.assign({ first: i === 0, last: i === form.sections.length - 1, post: post }, sec) });
       });
     }
+    if (!draft.surveyDone) addSurvey(FORM, false);
+    if (!draft.postDone) addSurvey(POST, true);
     if (!steps.length) return finish();
     show();
   }
